@@ -197,9 +197,12 @@
   </div>
 </div>
 <script>
+// Power Automate-flyt «Påmelding jul 2026 → liste» (HTTP-trigger). Lim inn URL-en fra flyten her.
+const FLOW_URL = "";
+// Formspree beholdes som reserve, så ingen påmelding går tapt.
 const PA_WEBHOOK_URL = "https://formspree.io/f/mykbevby";
 const WEEKS = {
-  51:{dates:"14.–18. desember 2026"}
+  51:{dates:"14.–18. desember 2026", start:"2026-12-14"}
 };
 const WEEK_NRS = Object.keys(WEEKS).map(Number);
 const DAYS = ["Mandag","Tirsdag","Onsdag","Torsdag","Fredag"];
@@ -290,15 +293,33 @@ async function sendSkjema() {
     ...vakter,
     Tidspunkt: new Date().toISOString()
   };
-  let sent = false;
-  try {
-    const res = await fetch(PA_WEBHOOK_URL, {
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(payload)
+  const ref = 'BAM-' + Date.now().toString(36).toUpperCase();
+  payload.Referanse = ref;
+  const vaktListe = [];
+  WEEK_NRS.forEach(w => {
+    document.querySelectorAll(`input[name="vakt${w}"]:checked`).forEach(c => {
+      const [dag, vakt] = c.value.split(' ');
+      const d = new Date(WEEKS[w].start + 'T12:00:00');
+      d.setDate(d.getDate() + DAYS.indexOf(dag));
+      const dato = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      vaktListe.push({ uke: w, dag: dag, dato: dato, vakt: vakt });
     });
-    sent = res.ok;
-  } catch(e) {}
+  });
+  const flowBody = {
+    referanse: ref, navn: payload.Navn, avdeling: payload.Avdeling, telefon: payload.Telefon,
+    omrader: payload.Omraader, sesong: payload.Sesong, innsendt: payload.Tidspunkt, vakter: vaktListe
+  };
+  const post = async (url, body) => {
+    try {
+      const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body:JSON.stringify(body) });
+      return res.ok;
+    } catch(e) { return false; }
+  };
+  const [flowOk, formOk] = await Promise.all([
+    FLOW_URL ? post(FLOW_URL, flowBody) : Promise.resolve(false),
+    post(PA_WEBHOOK_URL, payload)
+  ]);
+  const sent = flowOk || formOk;
   if (!sent) {
     btn.disabled = false;
     document.getElementById('spin').style.display = 'none';
@@ -308,7 +329,6 @@ async function sendSkjema() {
     gErr.scrollIntoView({behavior:'smooth',block:'center'});
     return;
   }
-  const ref = 'BAM-' + Date.now().toString(36).toUpperCase();
   document.getElementById('refNr').textContent = ref;
   document.querySelectorAll('.card, .submit-card').forEach(el=>el.style.display='none');
   document.getElementById('successView').classList.add('show');
