@@ -96,7 +96,7 @@
 <div class="top-bar">
   <div class="brand">BAMA Blomster</div>
   <h1>Påmelding – Hjelp i julesesongen<br>terminal og produksjon</h1>
-  <p>Takk for at du bidrar i julesesongen. Fyll ut skjemaet under for tidspunktene du kan hjelpe til i uke 51. Du kan velge flere vakter.</p>
+  <p>Takk for at du bidrar i julesesongen. Fyll ut skjemaet under for tidspunktene du kan hjelpe til fra onsdag 9. til fredag 18. desember (uke 50 og 51). Du kan velge flere vakter.</p>
 </div>
 <div class="page">
   <div class="card">
@@ -145,12 +145,14 @@
   <div class="card">
     <div class="card-header">
       <div class="card-icon">📅</div>
-      <div><div class="card-title">Vakter per uke</div><div class="card-sub">Velg alle tidspunkter du kan ta – uke 51</div></div>
+      <div><div class="card-title">Vakter per uke</div><div class="card-sub">Velg alle tidspunkter du kan ta – uke 50 og 51</div></div>
     </div>
     <div class="week-tabs">
-      <button class="week-tab active" onclick="switchWeek(51)" id="tab51">Uke 51 <span class="dot"></span></button>
+      <button class="week-tab active" onclick="switchWeek(50)" id="tab50">Uke 50 <span class="dot"></span></button>
+      <button class="week-tab" onclick="switchWeek(51)" id="tab51">Uke 51 <span class="dot"></span></button>
     </div>
-    <div id="panel51" class="week-panel active"></div>
+    <div id="panel50" class="week-panel active"></div>
+    <div id="panel51" class="week-panel"></div>
   </div>
   <div class="card" style="animation-delay:0.18s">
     <div class="card-header">
@@ -159,8 +161,8 @@
     </div>
     <div class="card-body" style="display:flex;flex-direction:column;gap:14px;">
       <div style="background:var(--green-light);border-left:4px solid var(--green-acc);border-radius:0 9px 9px 0;padding:14px 16px;">
-        <div style="font-size:13px;font-weight:700;color:var(--green-dark);margin-bottom:4px;">📬 Vi tar kontakt i uke 50</div>
-        <div style="font-size:13px;color:var(--text-mid);line-height:1.6;">Alle som har meldt seg på vil bli kontaktet i uke 50 med detaljert informasjon om oppmøtested, tidspunkt og praktiske detaljer for sin vakt.</div>
+        <div style="font-size:13px;font-weight:700;color:var(--green-dark);margin-bottom:4px;">📬 Vi tar kontakt før første vakt</div>
+        <div style="font-size:13px;color:var(--text-mid);line-height:1.6;">Alle som har meldt seg på vil bli kontaktet før første vakt med detaljert informasjon om oppmøtested, tidspunkt og praktiske detaljer for sin vakt.</div>
       </div>
       <div style="background:var(--cream);border:1.5px solid var(--border);border-radius:9px;padding:14px 16px;">
         <div style="font-size:13px;font-weight:700;color:var(--text-mid);margin-bottom:10px;">👟 Påkrevd bekledning</div>
@@ -202,6 +204,7 @@ const FLOW_URL = "";
 // Formspree beholdes som reserve, så ingen påmelding går tapt.
 const PA_WEBHOOK_URL = "https://formspree.io/f/mykbevby";
 const WEEKS = {
+  50:{dates:"9.–11. desember 2026", start:"2026-12-07", days:["Onsdag","Torsdag","Fredag"]},
   51:{dates:"14.–18. desember 2026", start:"2026-12-14"}
 };
 const WEEK_NRS = Object.keys(WEEKS).map(Number);
@@ -215,7 +218,7 @@ Object.entries(WEEKS).forEach(([week,info]) => {
       <button class="btn-q" onclick="selAll(${week})">✓ Velg alle</button>
       <button class="btn-q clear" onclick="clrAll(${week})">✕ Fjern alle</button>
     </div>`;
-  DAYS.forEach(day => {
+  (info.days || DAYS).forEach(day => {
     html += `<div class="day-block"><div class="day-lbl">${day}</div><div class="shifts-row">`;
     SHIFTS.forEach(shift => {
       const sid = `v${week}_${day}_${shift.replace('–','_')}`;
